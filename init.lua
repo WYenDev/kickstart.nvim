@@ -37,6 +37,12 @@ end)
 -- Enable break indent
 vim.opt.breakindent = true
 
+-- Hold Alt + j to drag selected text down
+vim.keymap.set('v', '<A-j>', ":m '>+1<CR>gv=gv")
+
+-- Hold Alt + k to drag selected text up
+vim.keymap.set('v', '<A-k>', ":m '<-2<CR>gv=gv")
+
 -- Save undo history
 -- vim.opt.undofile = true
 
@@ -109,8 +115,10 @@ vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left wind
 vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
 vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
 vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
-vim.keymap.set('i', 'jk', '<Esc>', { desc = 'Exit the insert Mode easily' })
+--vim.keymap.set('i', 'jk', '<Esc>', { desc = 'Exit the insert Mode easily' })
+vim.keymap.set('n', '<leader>p', '"+p', { desc = 'Paste from clipboard' })
 vim.keymap.set('v', '<leader>p', '"_d"+P', { desc = 'Delete selection into blackhole and paste from clipboard' })
+
 -- Exit terminal mode with Escape
 vim.keymap.set('t', '<Esc>', [[<C-\><C-n>]], { desc = 'Exit terminal mode' })
 -- Visual-mode: press <leader>\ to open :'<,'>/\%V and let you type the rest
@@ -436,11 +444,6 @@ require('lazy').setup({
       --    an lsp (for example, opening `main.rs` is associated with `rust_analyzer`) this
       --    function will be executed to configure the current buffer
 
-      vim.lsp.config('clangd', {
-        filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda', 'hpp' },
-        cmd = { 'clangd' },
-      })
-
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
         callback = function(event)
@@ -539,8 +542,8 @@ require('lazy').setup({
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
 
-      -- Enable the following language servers
-      --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
+      -- Configure the following language servers. Mason installs them and enables
+      -- only the servers listed here.
       --
       --  Add any additional override configuration in the following tables. Available keys are:
       --  - cmd (table): Override the default command used to start the server
@@ -549,8 +552,19 @@ require('lazy').setup({
       --  - settings (table): Override the default settings passed when initializing the server.
       --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
       local servers = {
-        clangd = {},
-        gopls = {},
+        clangd = {
+          filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda', 'hpp' },
+          cmd = { 'clangd' },
+        },
+        gopls = {
+          root_dir = function(bufnr, on_dir)
+            if vim.api.nvim_buf_get_name(bufnr):match('^diffview://') then
+              return
+            end
+
+            on_dir(vim.fs.root(bufnr, { 'go.work', 'go.mod', '.git' }))
+          end,
+        },
         pyright = {},
         -- rust_analyzer = {},
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
@@ -578,6 +592,13 @@ require('lazy').setup({
         },
       }
 
+      -- Neovim 0.11 configures language servers through its native API.
+      -- Mason v2 then enables the configured servers below.
+      for server_name, server in pairs(servers) do
+        server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
+        vim.lsp.config(server_name, server)
+      end
+
       -- Ensure the servers and tools above are installed
       --  To check the current status of installed tools and/or manually install
       --  other tools, you can run
@@ -595,16 +616,7 @@ require('lazy').setup({
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       require('mason-lspconfig').setup {
-        handlers = {
-          function(server_name)
-            local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for ts_ls)
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-        },
+        automatic_enable = vim.tbl_keys(servers),
       }
 
       vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {

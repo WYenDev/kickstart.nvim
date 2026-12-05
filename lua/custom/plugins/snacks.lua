@@ -505,6 +505,15 @@ return {
       desc = 'Lazygit',
     },
     {
+      '<leader>gD',
+      function()
+        Snacks.picker.git_diff {
+          current_file = true,
+        }
+      end,
+      desc = 'Git Diff Hunks (Current File)',
+    },
+    {
       '<leader>un',
       function()
         Snacks.notifier.hide()

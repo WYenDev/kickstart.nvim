@@ -1,0 +1,2 @@
+WRN 2026-10-07T09:41:55.174 ?.97366    server_start:199: Failed to start server: operation not permitted: /var/folders/92/z1lrmh8j4gd9qgts2rc1c6jc0000gn/T/nvim.Wai/ftVdLP/nvim.97366.0
+WRN 2026-10-07T09:42:03.083 ?.97375    server_start:199: Failed to start server: operation not permitted: /var/folders/92/z1lrmh8j4gd9qgts2rc1c6jc0000gn/T/nvim.Wai/BuizvI/nvim.97375.0
