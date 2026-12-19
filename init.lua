@@ -118,6 +118,28 @@ vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper win
 --vim.keymap.set('i', 'jk', '<Esc>', { desc = 'Exit the insert Mode easily' })
 vim.keymap.set('n', '<leader>p', '"+p', { desc = 'Paste from clipboard' })
 vim.keymap.set('v', '<leader>p', '"_d"+P', { desc = 'Delete selection into blackhole and paste from clipboard' })
+vim.keymap.set('n', '<leader>yp', function()
+  local path = vim.fn.expand '%:p'
+  if path == '' or vim.bo.buftype ~= '' then
+    vim.notify('Current buffer has no file path', vim.log.levels.WARN)
+    return
+  end
+
+  local cwd = vim.fn.getcwd()
+  local relative_path = vim.fs.relpath(cwd, path)
+  local prefix = ''
+  while not relative_path do
+    local parent = vim.fs.dirname(cwd)
+    if not parent or parent == cwd then
+      vim.notify('File path cannot be made relative to the working directory', vim.log.levels.WARN)
+      return
+    end
+    cwd = parent
+    prefix = prefix .. '../'
+    relative_path = vim.fs.relpath(cwd, path)
+  end
+  vim.fn.setreg('+', prefix .. relative_path, 'v')
+end, { desc = 'Copy file path relative to working directory' })
 
 -- Exit terminal mode with Escape
 vim.keymap.set('t', '<Esc>', [[<C-\><C-n>]], { desc = 'Exit terminal mode' })

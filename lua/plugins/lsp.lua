@@ -171,15 +171,8 @@ return {
           filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda', 'hpp' },
           cmd = { 'clangd' },
         },
-        gopls = {
-          root_dir = function(bufnr, on_dir)
-            if vim.api.nvim_buf_get_name(bufnr):match('^diffview://') then
-              return
-            end
-
-            on_dir(vim.fs.root(bufnr, { 'go.work', 'go.mod', '.git' }))
-          end,
-        },
+        gopls = {},
+        prismals = {},
         pyright = {},
         -- rust_analyzer = {},
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs

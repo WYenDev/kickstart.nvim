@@ -11,18 +11,30 @@ return {
         color_overrides = {
           mocha = {
             -- Backgrounds (closer to Zed)
-            base = '#1e1f22',
-            mantle = '#181a1f',
-            crust = '#141519',
+            base = '#24272c',
+            mantle = '#21252b',
+            crust = '#1b1e24',
 
             -- Surfaces
-            surface0 = '#2a2d33',
-            surface1 = '#333842',
-            surface2 = '#3d434d',
+            surface0 = '#30343d',
+            surface1 = '#3e4451',
+            surface2 = '#4b5263',
 
-            overlay0 = '#565b66',
-            overlay1 = '#6b7280',
-            overlay2 = '#808892',
+            overlay0 = '#5c6370',
+            overlay1 = '#7f848e',
+            overlay2 = '#abb2bf',
+            text = '#abb2bf',
+            red = '#e06c75',
+            maroon = '#e06c75',
+            peach = '#d19a66',
+            yellow = '#e5c07b',
+            green = '#98c379',
+            teal = '#e06c75',
+            sky = '#56b6c2',
+            sapphire = '#61afef',
+            blue = '#61afef',
+            mauve = '#c678dd',
+            lavender = '#abb2bf',
           },
         },
 
@@ -36,7 +48,7 @@ return {
             SignColumn = { bg = colors.base },
             LineNr = { bg = colors.base },
             CursorLineNr = { fg = colors.lavender, bold = true },
-            CursorLine = { bg = '#25272c' },
+            CursorLine = { bg = '#2c313a' },
 
             EndOfBuffer = { fg = colors.base },
 
@@ -90,8 +102,8 @@ return {
             ------------------------------------------------------------------
             -- Types
             ------------------------------------------------------------------
-            ['@type'] = { fg = colors.yellow },
-            ['@type.builtin'] = { fg = colors.yellow },
+            ['@type'] = { fg = colors.sky },
+            ['@type.builtin'] = { fg = colors.sky },
             ['@constructor'] = { fg = colors.lavender },
 
             ------------------------------------------------------------------
@@ -137,7 +149,7 @@ return {
             ------------------------------------------------------------------
             ['@comment'] = {
               fg = colors.overlay1,
-              italic = true,
+              italic = false,
             },
           }
         end,
